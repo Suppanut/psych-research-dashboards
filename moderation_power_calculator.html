@@ -1,85 +1,111 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moderation in original units</title><style>body{margin:clamp(12px,3vw,32px)}</style><section id="moderation-raw">
-  <div class="mp-header"><h2>Draw a moderation effect in your units</h2><label>Design <select id="mp-design"><option value="cc">Continuous X · continuous W</option><option value="cb">Continuous X · binary W</option><option value="bc">Binary X · continuous W</option></select></label></div>
-  <p>Enter each variable’s scale limits. The graph shows continuous X and W at M − SD, M, and M + SD. Changing a predictor’s SD evaluates the same regression at the new values.</p>
-  <div class="raw-predictors" id="raw-predictors">
-    <fieldset id="raw-outcome"><legend>Y · outcome</legend>
-      <label>Minimum <input id="raw-ylo" type="number" step="any" value="1" aria-label="Y minimum"></label>
-      <label>Maximum <input id="raw-yhi" type="number" step="any" value="5" aria-label="Y maximum"></label>
-      <label for="raw-sdtype">SD estimate</label><select id="raw-sdtype"><option value="total">Overall SD of Y</option><option value="resid">Residual SD of Y</option></select>
-      <label>SD <input id="raw-ysd" type="number" step="any" value="1" aria-label="Y SD"></label>
-      <output id="raw-outcome-note"></output>
-    </fieldset>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moderation power calculator</title><style>body{margin:clamp(12px,3vw,32px)}</style><section id="moderation-raw" aria-labelledby="raw-title">
+  <h1 id="raw-title">Moderation power calculator</h1>
+  <section class="raw-sample" aria-label="Required sample size" aria-live="polite" aria-atomic="true">
+    <div class="raw-count"><strong id="mp-n"></strong> <span id="raw-unit">participants</span></div>
+    <p id="raw-n-caption">Total needed to detect the interaction</p>
+    <p id="mp-status"></p>
+  </section>
+  <div id="raw-figure">
+    <p id="mp-regression" aria-label="Regression equation in original units" hidden></p>
+    <div class="mp-key"><span class="mp-low"></span><span id="mp-mean-label"></span><span class="mp-high"></span><span id="raw-band-key" hidden></span></div>
+    <svg class="mp-chart" aria-label="Interactive moderation plot with four adjustable expected outcomes"></svg>
+    <p class="raw-hint">Drag a colored point to change the expected result.</p>
   </div>
-  <div class="raw-overlay mp-options"><label>Show on plot <select id="raw-band"><option value="ci">95% CI for mean Y</option><option value="spread">Outcome scatter (±1 residual SD)</option><option value="none">Mean lines only</option></select></label>
-    <label>Planned sample size <select id="raw-n-source"><option value="power">Use interaction N</option><option value="manual">Enter N</option></select></label>
-    <label id="raw-n-label" hidden>Total N <input id="raw-band-n" type="number" min="5" step="1" value="100"></label></div>
-  <p id="mp-status" role="status"></p><p id="raw-band-note" class="mp-tip"></p>
-  <fieldset class="raw-presets" id="raw-patterns"><legend>Moderation pattern</legend>
-    <button type="button" data-pattern="any" aria-pressed="true">No pattern</button>
-    <div class="raw-pattern-grid"></div>
-  </fieldset>
-  <fieldset class="raw-presets" id="raw-sizes"><legend>Target interaction f²</legend>
-    <button type="button" data-f2="0.02">Small · 0.02</button>
-    <button type="button" data-f2="0.085">Small–medium · 0.085</button>
-    <button type="button" data-f2="0.15">Medium · 0.15</button>
-    <button type="button" data-f2="0.35">Large · 0.35</button>
-  </fieldset>
-  <p class="mp-tip">Choose a pattern and size in either order. Choosing a pattern first uses the current positive f², or Small if none is available. No pattern allows any shape. Press again for another draw.</p>
-  <p id="raw-preset-note" class="mp-tip" role="status"></p>
-  <p id="mp-regression" aria-label="Regression equation in original units" hidden></p>
-  <div class="mp-key"><span class="mp-low"></span><span id="mp-mean-label"></span><span class="mp-high"></span></div>
-  <svg class="mp-chart" aria-label="Interactive moderation plot with four adjustable expected outcomes"></svg>
-  <p class="mp-tip">Drag a colored endpoint or enter its expected Y below. You can scroll over an SD slider to adjust it.</p>
-  <div class="mp-edit"><table><caption>Expected Y</caption><thead><tr><th scope="col">Moderator</th><th id="mp-col0"></th><th id="mp-col1"></th></tr></thead><tbody></tbody></table></div>
-  <section class="raw-uncertainty"><details><summary>How to choose the SDs</summary><p id="raw-sd-note"></p>
-      <p>Start with a pilot or a comparable study using the same scoring and population. For a multi-item scale, use the SD of participants’ final scores (mean or sum, as you plan to analyze them).</p>
-      <p>For continuous X and W, enter each predictor’s across-person SD. For a binary predictor, enter the proportion in the high category. For Y, use its descriptive SD, or select residual SD if you have the residual standard error from a model containing X, W, and X × W.</p>
-      <p>A 1–5 scale can produce many different SDs. The initial value of 1 is an illustration. Compare the sample sizes below across three Y SD assumptions.</p>
-    </details></section>
-  <div class="mp-results" aria-live="polite"><div><small>Interaction coefficient</small><strong id="mp-b"></strong></div><div><small>Interaction ΔR²</small><strong id="mp-r"></strong></div><div><small>Cohen’s f²</small><strong id="mp-f"></strong></div><div><small>Required N for interaction</small><strong id="mp-n"></strong></div></div>
-  <section class="mp-slopes" aria-labelledby="raw-slopes-heading">
-    <h3 id="raw-slopes-heading">Simple-slope power</h3>
-    <p id="raw-slopes-question"></p>
-    <table aria-labelledby="raw-slopes-heading"><thead><tr><th scope="col">Moderator</th><th scope="col" id="raw-effect-head">Slope of X</th><th scope="col" id="raw-power-head">Power at planned N</th><th scope="col" id="raw-target-head">N for target power</th></tr></thead><tbody id="raw-slopes"></tbody></table>
-    <p id="raw-slopes-note" class="mp-tip"></p>
-  </section>
-  <details class="raw-sensitivity" id="raw-sensitivity"><summary>Sample size under alternative Y SDs</summary><p>Only the selected Y SD changes. The four endpoints and predictor distributions stay fixed.</p>
-    <table><thead><tr><th scope="col" id="raw-sens-label">Overall Y SD</th><th scope="col">f²</th><th scope="col">Required N</th></tr></thead><tbody id="raw-sens"></tbody></table></details>
-  <section class="mp-determine" aria-labelledby="mp-determine-title">
-    <h3 id="mp-determine-title">Determine f² in G*Power</h3>
-    <p>For the R² increase test, click <b>Determine</b> and use either set of values below.</p>
-    <div class="mp-methods">
-      <div>
-        <h4>From variances</h4>
-        <dl><dt>Variance explained by special effect</dt><dd id="mp-special">—</dd>
-        <dt>Residual variance</dt><dd id="mp-residual">—</dd></dl>
-        <p>The special effect is the variance added by X × W after X and W. Residual variance is what remains after fitting all three predictors.</p>
-        <p class="mp-equation">f² = special-effect variance / residual variance</p>
-      </div>
-      <div>
-        <h4>Direct</h4>
-        <dl><dt>Partial R²</dt><dd id="mp-partial">—</dd></dl>
-        <p>Of the variance left after X and W, this is the fraction explained by adding X × W.</p>
-        <p class="mp-equation">f² = partial R² / (1 − partial R²)</p>
-      </div>
+  <details class="raw-panel" id="raw-settings">
+    <summary>Edit graph and settings</summary>
+    <fieldset class="raw-presets" id="raw-patterns"><legend>Moderation pattern</legend>
+      <button type="button" data-pattern="any" aria-pressed="true">No pattern</button>
+      <div class="raw-pattern-grid"></div>
+    </fieldset>
+    <fieldset class="raw-presets" id="raw-sizes"><legend>Target interaction f²</legend>
+      <button type="button" data-f2="0.02">Small · 0.02</button>
+      <button type="button" data-f2="0.085">Small–medium · 0.085</button>
+      <button type="button" data-f2="0.15">Medium · 0.15</button>
+      <button type="button" data-f2="0.35">Large · 0.35</button>
+    </fieldset>
+    <p class="mp-tip">Choose a pattern and size in either order. Choosing a pattern first uses the current positive f², or Small if none is available. No pattern allows any shape. Press again for another draw.</p>
+    <p id="raw-preset-note" class="mp-tip" role="status"></p>
+    <h3>Study design</h3>
+    <label>Design <select id="mp-design"><option value="cc">Continuous X · continuous W</option><option value="cb">Continuous X · binary W</option><option value="bc">Binary X · continuous W</option></select></label>
+    <p>Continuous predictors are plotted at the mean and one SD below and above it. Changing a predictor’s SD evaluates the same regression at the new values.</p>
+    <div class="raw-predictors" id="raw-predictors">
+      <fieldset id="raw-outcome"><legend>Y · outcome</legend>
+        <label>Minimum <input id="raw-ylo" type="number" step="any" value="1" aria-label="Y minimum"></label>
+        <label>Maximum <input id="raw-yhi" type="number" step="any" value="5" aria-label="Y maximum"></label>
+        <label for="raw-sdtype">SD estimate</label><select id="raw-sdtype"><option value="total">Overall SD of Y</option><option value="resid">Residual SD of Y</option></select>
+        <label>SD <input id="raw-ysd" type="number" step="any" value="1" aria-label="Y SD"></label>
+        <output id="raw-outcome-note"></output>
+      </fieldset>
     </div>
-    <p id="mp-converted"></p>
-  </section>
-  <details><summary>Power assumptions and G*Power inputs</summary>
-    <p id="mp-assumptions"></p>
-    <p>Each simple slope uses a two-sided noncentral t test with N − 4 degrees of freedom. For independent X and W, its planning SE is residual SD × √(1 + z²) / (SD of X × √N), where z = (W − mean W) / SD of W. For binary X, multiplying both the slope and SE by the distance between group codes gives the group difference. <a href="https://doi.org/10.3102/10769986031004437" target="_blank" rel="noopener noreferrer">Preacher, Curran &amp; Bauer (2006) on simple-slope tests</a></p>
-    <p>Both variance entries use squared Y units. ΔR² divides the unique interaction variance by total Y variance. Partial R² divides it by the sum of interaction and residual variance.</p>
+    <section class="raw-uncertainty"><details><summary>How to choose the SDs</summary><p id="raw-sd-note"></p>
+        <p>Start with a pilot or a comparable study using the same scoring and population. For a multi-item scale, use the SD of participants’ final scores (mean or sum, as you plan to analyze them).</p>
+        <p>For continuous X and W, enter each predictor’s across-person SD. For a binary predictor, enter the proportion in the high category. For Y, use its descriptive SD, or select residual SD if you have the residual standard error from a model containing X, W, and X × W.</p>
+        <p>A 1–5 scale can produce many different SDs. The initial value of 1 is an illustration. Open “See detailed results” to compare sample sizes across three Y SD assumptions.</p>
+      </details></section>
+    <div class="mp-edit"><table><caption>Expected Y</caption><thead><tr><th scope="col">Moderator</th><th id="mp-col0"></th><th id="mp-col1"></th></tr></thead><tbody></tbody></table></div>
+    <h3>Confidence bands and planned N</h3>
+    <div class="raw-overlay mp-options"><label>Show on plot <select id="raw-band"><option value="ci">95% CI for mean Y</option><option value="spread">Outcome scatter (±1 residual SD)</option><option value="none">Mean lines only</option></select></label>
+      <label>Planned sample size <select id="raw-n-source"><option value="power">Use interaction N</option><option value="manual">Enter N</option></select></label>
+      <label id="raw-n-label" hidden>Total N <input id="raw-band-n" type="number" min="5" step="1" value="100"></label></div>
+    <p id="raw-band-note" class="mp-tip"></p>
+    <h3>Interaction test</h3>
     <div class="mp-options"><label>Significance α <input id="mp-alpha" type="number" min=".0001" max=".25" step="any" value=".05"></label><label>Target power <input id="mp-power" type="number" min=".5" max=".9999" step="any" value=".80"></label></div>
-    <p>G*Power: F tests → Linear multiple regression: Fixed model, R² increase → A priori. Enter the f², α and target power shown here, with 1 tested predictor and 3 total predictors (X, W, XW).</p>
-    <a href="https://doi.org/10.3758/BRM.41.4.1149" target="_blank" rel="noopener noreferrer">Faul et al. (2009) · G*Power regression methods</a> · <a href="https://www.psychologie.hhu.de/fileadmin/redaktion/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/gpower/GPowerManual.pdf#page=36" target="_blank" rel="noopener noreferrer">G*Power manual, §14</a>
+  </details>
+  <details class="raw-panel" id="raw-details">
+    <summary>See detailed results</summary>
+    <div class="mp-results"><div><small>Interaction coefficient</small><strong id="mp-b"></strong></div><div><small>Interaction ΔR²</small><strong id="mp-r"></strong></div><div><small>Cohen’s f²</small><strong id="mp-f"></strong></div></div>
+    <section class="mp-slopes" aria-labelledby="raw-slopes-heading">
+      <h3 id="raw-slopes-heading">Simple-slope power</h3>
+      <p id="raw-slopes-question"></p>
+      <table aria-labelledby="raw-slopes-heading"><thead><tr><th scope="col">Moderator</th><th scope="col" id="raw-effect-head">Slope of X</th><th scope="col" id="raw-power-head">Power at planned N</th><th scope="col" id="raw-target-head">N for target power</th></tr></thead><tbody id="raw-slopes"></tbody></table>
+      <p id="raw-slopes-note" class="mp-tip"></p>
+    </section>
+    <details class="raw-sensitivity" id="raw-sensitivity"><summary>Sample size under alternative Y SDs</summary><p>Only the selected Y SD changes. The four endpoints and predictor distributions stay fixed.</p>
+      <table><thead><tr><th scope="col" id="raw-sens-label">Overall Y SD</th><th scope="col">f²</th><th scope="col">Required N</th></tr></thead><tbody id="raw-sens"></tbody></table></details>
+    <section class="mp-determine" aria-labelledby="mp-determine-title">
+      <h3 id="mp-determine-title">Determine f² in G*Power</h3>
+      <p>In G*Power, choose <b>F tests</b>, <b>Linear multiple regression: Fixed model, R² increase</b>, and <b>A priori</b>.</p>
+      <p id="raw-gpower-inputs"></p>
+      <p>To calculate f² in G*Power, click <b>Determine</b> and use either set of values below.</p>
+      <div class="mp-methods">
+        <div>
+          <h4>From variances</h4>
+          <dl><dt>Variance explained by special effect</dt><dd id="mp-special">—</dd>
+          <dt>Residual variance</dt><dd id="mp-residual">—</dd></dl>
+          <p>The special effect is the variance added by X × W after X and W. Residual variance is what remains after fitting all three predictors.</p>
+          <p class="mp-equation">f² = special-effect variance / residual variance</p>
+        </div>
+        <div>
+          <h4>Direct</h4>
+          <dl><dt>Partial R²</dt><dd id="mp-partial">—</dd></dl>
+          <p>Of the variance left after X and W, this is the fraction explained by adding X × W.</p>
+          <p class="mp-equation">f² = partial R² / (1 − partial R²)</p>
+        </div>
+      </div>
+      <p id="mp-converted"></p>
+    </section>
+    <details><summary>Power assumptions and references</summary>
+      <p id="mp-assumptions"></p>
+      <p>Each simple slope uses a two-sided noncentral t test with N − 4 degrees of freedom. For independent X and W, its planning SE is residual SD × √(1 + z²) / (SD of X × √N), where z = (W − mean W) / SD of W. For binary X, multiplying both the slope and SE by the distance between group codes gives the group difference. <a href="https://doi.org/10.3102/10769986031004437" target="_blank" rel="noopener noreferrer">Preacher, Curran &amp; Bauer (2006) on simple-slope tests</a></p>
+      <p>Both variance entries use squared Y units. ΔR² divides the unique interaction variance by total Y variance. Partial R² divides it by the sum of interaction and residual variance.</p>
+      <a href="https://doi.org/10.3758/BRM.41.4.1149" target="_blank" rel="noopener noreferrer">Faul et al. (2009) · G*Power regression methods</a> · <a href="https://www.psychologie.hhu.de/fileadmin/redaktion/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/gpower/GPowerManual.pdf#page=36" target="_blank" rel="noopener noreferrer">G*Power manual, §14</a>
+    </details>
   </details>
 </section>
 <style>
-#moderation-raw{font: 14px/1.5 system-ui,sans-serif;color:var(--foreground,#233442);max-width:850px;margin:auto;--mp-line:var(--border,#cdd8df);--mp-lo:var(--viz-series-1,#227387);--mp-hi:var(--viz-series-2,#bd632c)}
+#moderation-raw{font:1rem/1.5 Inter,system-ui,sans-serif;color:var(--foreground,#233442);max-width:850px;margin:auto;--mp-line:var(--border,#cdd8df);--mp-lo:var(--viz-series-1,#227387);--mp-hi:var(--viz-series-2,#a65221)}
 #moderation-raw *{box-sizing:border-box}
-#moderation-raw h2{font-size:1.45em;margin:0}
-#moderation-raw .mp-header,#moderation-raw .mp-options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#moderation-raw .mp-key{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px;font-weight:600}
+#moderation-raw h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.15;letter-spacing:-.035em;margin:0 0 1rem}
+#moderation-raw .raw-sample{background:var(--secondary,#eef6f5);border-inline-start:4px solid var(--mp-lo);border-radius:4px;padding:.75rem 1.15rem}
+#moderation-raw .raw-count{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.45rem;font-weight:600}
+#moderation-raw #mp-n{font-size:clamp(2.25rem,7vw,3rem);letter-spacing:-.05em;line-height:1.12}
+#moderation-raw .raw-sample p{margin:.2rem 0 0}
+#moderation-raw #raw-figure{margin:1.25rem 0 1rem}
+#moderation-raw #mp-regression{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#moderation-raw .mp-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#moderation-raw .mp-key{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin:6px 0;font-size:.875rem;font-weight:600}
+#moderation-raw #raw-band-key{font-weight:400}
+#moderation-raw #raw-band-key::before{content:"";display:inline-block;width:.9em;height:.7em;margin-right:.4em;border:1px solid var(--mp-line);background:color-mix(in srgb,currentColor 12%,transparent)}
 #moderation-raw .mp-low{color:var(--mp-lo)}#moderation-raw .mp-high{color:var(--mp-hi)}
 #moderation-raw p{margin:6px 0 10px}#moderation-raw .mp-tip{font-size:.92em}
 #moderation-raw input,#moderation-raw select{font:inherit;color:inherit;background:var(--background,#fff);border:1px solid var(--mp-line);border-radius:5px;padding:4px 7px}
@@ -93,12 +119,24 @@
 #moderation-raw caption{text-align:left;font-weight:650}
 #moderation-raw .mp-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;border-block:1px solid var(--mp-line);padding:10px 0}
 #moderation-raw .mp-results strong,#moderation-raw .mp-results small{display:block}
-#moderation-raw .mp-slopes{margin:14px 0;font-variant-numeric:tabular-nums}
+#moderation-raw .mp-slopes{margin:14px 0;font-variant-numeric:tabular-nums;overflow-x:auto}
 #moderation-raw .mp-slopes h3{margin:0}
 #moderation-raw .mp-slopes th:not(:first-child),#moderation-raw .mp-slopes td{text-align:right}
 #moderation-raw .mp-slopes tbody tr{border-top:1px solid var(--mp-line)}
 #moderation-raw strong{font-size:1.25em;font-variant-numeric:tabular-nums}
 #moderation-raw summary{cursor:pointer;font-weight:600}
+#moderation-raw .raw-panel{border-top:1px solid var(--mp-line)}
+#moderation-raw .raw-panel:last-of-type{border-bottom:1px solid var(--mp-line)}
+#moderation-raw .raw-panel[open]{padding-bottom:1rem}
+#moderation-raw .raw-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px;list-style:none}
+#moderation-raw .raw-panel>summary::-webkit-details-marker{display:none}
+#moderation-raw .raw-panel>summary::after{content:"";width:.55em;height:.55em;margin-right:.4em;border:solid var(--mp-lo);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#moderation-raw .raw-panel[open]>summary::after{transform:rotate(225deg)}
+#moderation-raw .raw-panel>summary:hover{color:var(--mp-lo)}
+#moderation-raw summary:focus-visible{outline:2px solid var(--mp-lo);outline-offset:2px}
+#moderation-raw .raw-panel h3{font-size:1.06rem;margin:1.15rem 0 .4rem}
+#moderation-raw .mp-options label,#moderation-raw select{max-width:100%}
+#moderation-raw .raw-hint{margin:0;font-size:.92rem}
 #moderation-raw details p{max-width:74ch}
 #moderation-raw .mp-options{justify-content:flex-start}
 #moderation-raw #mp-status:empty{display:none}
@@ -418,6 +456,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.StatMath;
     const equation=$('#mp-regression');
     equation.hidden=!m;
     equation.textContent=m?regressionEquation(predictor,w,m):'';
+    $('#raw-figure').hidden=!m;
     const W=svg.clientWidth||550, left=48,right=W-32;
     const xPixel=v=>left+(v-predictor.min)/(predictor.max-predictor.min)*(right-left);
     const x=[predictor.lo,predictor.hi].map(xPixel);
@@ -427,7 +466,14 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.StatMath;
     $('.mp-low').textContent='●　'+wn[0];$('.mp-high').textContent='◆　'+wn[1];
     $('#mp-mean-label').textContent='···　W at M ('+display(w.mean)+')';
     $('#mp-mean-label').hidden=w.binary;
-    const halfWidth=intervalWidths(predictor,w,fit,$('#raw-band').value,plannedN);
+    const bandMode=$('#raw-band').value;
+    const halfWidth=intervalWidths(predictor,w,fit,bandMode,plannedN);
+    const bandKey=$('#raw-band-key');
+    bandKey.hidden=!halfWidth;
+    if(halfWidth){
+      const manual=bandMode==='ci'&&$('#raw-n-source').value==='manual';
+      bandKey.textContent=bandMode==='spread'?'±1 residual SD':'95% CI'+(manual?' at N = '+formatN(plannedN):'');
+    }
     svg.style.visibility=m?'visible':'hidden';
     bands.replaceChildren();
     if(svg.style.visibility==='hidden')return;
@@ -762,7 +808,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.StatMath;
     const validGoal=alpha.value && desired.value && alpha.validity.valid && desired.validity.valid;
     if(fit)try{
       if(!validGoal)throw Error('Enter α from 0.0001 to 0.25 and target power from 0.50 to 0.9999.');
-      if(m.special===0)throw Error('The lines are parallel. There is no interaction to detect.');
+      if(m.special===0)throw Error('The lines are parallel, so the interaction is zero. Drag an endpoint to draw different slopes.');
       n=solveN(fit.f2,alpha.valueAsNumber,desired.valueAsNumber);
       if(n===Infinity)message='The required N exceeds the calculation limit of 1,000,000.';
     }catch(e){message=e.message;}
@@ -770,7 +816,16 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.StatMath;
       $('#mp-'+id).textContent=Number.isFinite(v)?(['b','r','f'].includes(id)?ffmt(v):transfer(v)):'—';
     }
     $('#mp-converted').textContent=fit?'Both routes give f² ≈ '+ffmt(fit.f2)+'.':'';
-    $('#mp-n').textContent=formatN(n);$('#mp-status').textContent=message;
+    $('#mp-n').textContent=formatN(n);
+    $('#raw-unit').textContent=n===undefined?'Required sample size unavailable':'participants';
+    $('#raw-n-caption').hidden=n===undefined;
+    if(n!==undefined){
+      $('#raw-n-caption').textContent='Total needed to detect the interaction at '+display(desired.valueAsNumber*100)+'% power, α = '+display(alpha.valueAsNumber)+'.';
+    }
+    $('#mp-status').textContent=message;
+    $('#raw-gpower-inputs').textContent=fit&&validGoal
+      ?'Enter f² = '+ffmt(fit.f2)+', α = '+display(alpha.valueAsNumber)+', and power = '+display(desired.valueAsNumber)+'. Use 1 tested predictor and 3 total predictors (X, W, X × W).'
+      :'Use 1 tested predictor and 3 total predictors (X, W, X × W).';
     const table=$('#raw-sens');table.replaceChildren();
     if(m&&sd>0&&$('#raw-sensitivity').open)for(const ratio of [.75,1,1.25]){
       const row=table.insertRow();row.insertCell().textContent=display(sd*ratio);
