@@ -1,0 +1,1479 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moderation in original units</title><style>body{margin:clamp(12px,3vw,32px)}</style><section id="moderation-raw">
+  <div class="mp-header"><h2>Draw a moderation effect in your units</h2><label>Design <select id="mp-design"><option value="cc">Continuous X · continuous W</option><option value="cb">Continuous X · binary W</option><option value="bc">Binary X · continuous W</option></select></label></div>
+  <p>Enter each variable’s scale limits. The graph shows continuous X and W at M − SD, M, and M + SD. Changing a predictor’s SD evaluates the same regression at the new values.</p>
+  <div class="raw-predictors" id="raw-predictors">
+    <fieldset id="raw-outcome"><legend>Y · outcome</legend>
+      <label>Minimum <input id="raw-ylo" type="number" step="any" value="1" aria-label="Y minimum"></label>
+      <label>Maximum <input id="raw-yhi" type="number" step="any" value="5" aria-label="Y maximum"></label>
+      <label for="raw-sdtype">SD estimate</label><select id="raw-sdtype"><option value="total">Overall SD of Y</option><option value="resid">Residual SD of Y</option></select>
+      <label>SD <input id="raw-ysd" type="number" step="any" value="1" aria-label="Y SD"></label>
+      <output id="raw-outcome-note"></output>
+    </fieldset>
+  </div>
+  <div class="raw-overlay mp-options"><label>Show on plot <select id="raw-band"><option value="ci">95% CI for mean Y</option><option value="spread">Outcome scatter (±1 residual SD)</option><option value="none">Mean lines only</option></select></label>
+    <label>Planned sample size <select id="raw-n-source"><option value="power">Use interaction N</option><option value="manual">Enter N</option></select></label>
+    <label id="raw-n-label" hidden>Total N <input id="raw-band-n" type="number" min="5" step="1" value="100"></label></div>
+  <p id="mp-status" role="status"></p><p id="raw-band-note" class="mp-tip"></p>
+  <fieldset class="raw-presets" id="raw-patterns"><legend>Moderation pattern</legend>
+    <button type="button" data-pattern="any" aria-pressed="true">No pattern</button>
+    <div class="raw-pattern-grid"></div>
+  </fieldset>
+  <fieldset class="raw-presets" id="raw-sizes"><legend>Target interaction f²</legend>
+    <button type="button" data-f2="0.02">Small · 0.02</button>
+    <button type="button" data-f2="0.085">Small–medium · 0.085</button>
+    <button type="button" data-f2="0.15">Medium · 0.15</button>
+    <button type="button" data-f2="0.35">Large · 0.35</button>
+  </fieldset>
+  <p class="mp-tip">Choose a pattern and size in either order. Choosing a pattern first uses the current positive f², or Small if none is available. No pattern allows any shape. Press again for another draw.</p>
+  <p id="raw-preset-note" class="mp-tip" role="status"></p>
+  <p id="mp-regression" aria-label="Regression equation in original units" hidden></p>
+  <div class="mp-key"><span class="mp-low"></span><span id="mp-mean-label"></span><span class="mp-high"></span></div>
+  <svg class="mp-chart" aria-label="Interactive moderation plot with four adjustable expected outcomes"></svg>
+  <p class="mp-tip">Drag a colored endpoint or enter its expected Y below. You can scroll over an SD slider to adjust it.</p>
+  <div class="mp-edit"><table><caption>Expected Y</caption><thead><tr><th scope="col">Moderator</th><th id="mp-col0"></th><th id="mp-col1"></th></tr></thead><tbody></tbody></table></div>
+  <section class="raw-uncertainty"><details><summary>How to choose the SDs</summary><p id="raw-sd-note"></p>
+      <p>Start with a pilot or a comparable study using the same scoring and population. For a multi-item scale, use the SD of participants’ final scores (mean or sum, as you plan to analyze them).</p>
+      <p>For continuous X and W, enter each predictor’s across-person SD. For a binary predictor, enter the proportion in the high category. For Y, use its descriptive SD, or select residual SD if you have the residual standard error from a model containing X, W, and X × W.</p>
+      <p>A 1–5 scale can produce many different SDs. The initial value of 1 is an illustration. Compare the sample sizes below across three Y SD assumptions.</p>
+    </details></section>
+  <div class="mp-results" aria-live="polite"><div><small>Interaction coefficient</small><strong id="mp-b"></strong></div><div><small>Interaction ΔR²</small><strong id="mp-r"></strong></div><div><small>Cohen’s f²</small><strong id="mp-f"></strong></div><div><small>Required N for interaction</small><strong id="mp-n"></strong></div></div>
+  <section class="mp-slopes" aria-labelledby="raw-slopes-heading">
+    <h3 id="raw-slopes-heading">Simple-slope power</h3>
+    <p id="raw-slopes-question"></p>
+    <table aria-labelledby="raw-slopes-heading"><thead><tr><th scope="col">Moderator</th><th scope="col" id="raw-effect-head">Slope of X</th><th scope="col" id="raw-power-head">Power at planned N</th><th scope="col" id="raw-target-head">N for target power</th></tr></thead><tbody id="raw-slopes"></tbody></table>
+    <p id="raw-slopes-note" class="mp-tip"></p>
+  </section>
+  <details class="raw-sensitivity" id="raw-sensitivity"><summary>Sample size under alternative Y SDs</summary><p>Only the selected Y SD changes. The four endpoints and predictor distributions stay fixed.</p>
+    <table><thead><tr><th scope="col" id="raw-sens-label">Overall Y SD</th><th scope="col">f²</th><th scope="col">Required N</th></tr></thead><tbody id="raw-sens"></tbody></table></details>
+  <section class="mp-determine" aria-labelledby="mp-determine-title">
+    <h3 id="mp-determine-title">Determine f² in G*Power</h3>
+    <p>For the R² increase test, click <b>Determine</b> and use either set of values below.</p>
+    <div class="mp-methods">
+      <div>
+        <h4>From variances</h4>
+        <dl><dt>Variance explained by special effect</dt><dd id="mp-special">—</dd>
+        <dt>Residual variance</dt><dd id="mp-residual">—</dd></dl>
+        <p>The special effect is the variance added by X × W after X and W. Residual variance is what remains after fitting all three predictors.</p>
+        <p class="mp-equation">f² = special-effect variance / residual variance</p>
+      </div>
+      <div>
+        <h4>Direct</h4>
+        <dl><dt>Partial R²</dt><dd id="mp-partial">—</dd></dl>
+        <p>Of the variance left after X and W, this is the fraction explained by adding X × W.</p>
+        <p class="mp-equation">f² = partial R² / (1 − partial R²)</p>
+      </div>
+    </div>
+    <p id="mp-converted"></p>
+  </section>
+  <details><summary>Power assumptions and G*Power inputs</summary>
+    <p id="mp-assumptions"></p>
+    <p>Each simple slope uses a two-sided noncentral t test with N − 4 degrees of freedom. For independent X and W, its planning SE is residual SD × √(1 + z²) / (SD of X × √N), where z = (W − mean W) / SD of W. For binary X, multiplying both the slope and SE by the distance between group codes gives the group difference. <a href="https://doi.org/10.3102/10769986031004437" target="_blank" rel="noopener noreferrer">Preacher, Curran &amp; Bauer (2006) on simple-slope tests</a></p>
+    <p>Both variance entries use squared Y units. ΔR² divides the unique interaction variance by total Y variance. Partial R² divides it by the sum of interaction and residual variance.</p>
+    <div class="mp-options"><label>Significance α <input id="mp-alpha" type="number" min=".0001" max=".25" step="any" value=".05"></label><label>Target power <input id="mp-power" type="number" min=".5" max=".9999" step="any" value=".80"></label></div>
+    <p>G*Power: F tests → Linear multiple regression: Fixed model, R² increase → A priori. Enter the f², α and target power shown here, with 1 tested predictor and 3 total predictors (X, W, XW).</p>
+    <a href="https://doi.org/10.3758/BRM.41.4.1149" target="_blank" rel="noopener noreferrer">Faul et al. (2009) · G*Power regression methods</a> · <a href="https://www.psychologie.hhu.de/fileadmin/redaktion/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/gpower/GPowerManual.pdf#page=36" target="_blank" rel="noopener noreferrer">G*Power manual, §14</a>
+  </details>
+</section>
+<style>
+#moderation-raw{font: 14px/1.5 system-ui,sans-serif;color:var(--foreground,#233442);max-width:850px;margin:auto;--mp-line:var(--border,#cdd8df);--mp-lo:var(--viz-series-1,#227387);--mp-hi:var(--viz-series-2,#bd632c)}
+#moderation-raw *{box-sizing:border-box}
+#moderation-raw h2{font-size:1.45em;margin:0}
+#moderation-raw .mp-header,#moderation-raw .mp-options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#moderation-raw .mp-key{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px;font-weight:600}
+#moderation-raw .mp-low{color:var(--mp-lo)}#moderation-raw .mp-high{color:var(--mp-hi)}
+#moderation-raw p{margin:6px 0 10px}#moderation-raw .mp-tip{font-size:.92em}
+#moderation-raw input,#moderation-raw select{font:inherit;color:inherit;background:var(--background,#fff);border:1px solid var(--mp-line);border-radius:5px;padding:4px 7px}
+#moderation-raw input{width:6.3em;max-width:100%}
+#moderation-raw .mp-chart{display:block;width:100%;height:293px}
+#moderation-raw .mp-chart text{fill:currentColor;font:12px system-ui,sans-serif}
+#moderation-raw .mp-handle{touch-action:none;cursor:ns-resize;outline:none}
+#moderation-raw .mp-handle:focus-visible .mp-hit{stroke:currentColor;stroke-width:1;stroke-dasharray:3 3}
+#moderation-raw table{width:100%;border-collapse:collapse;margin:0 0 8px}
+#moderation-raw th,#moderation-raw td{text-align:left;padding:4px;font-size:.95em}
+#moderation-raw caption{text-align:left;font-weight:650}
+#moderation-raw .mp-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;border-block:1px solid var(--mp-line);padding:10px 0}
+#moderation-raw .mp-results strong,#moderation-raw .mp-results small{display:block}
+#moderation-raw .mp-slopes{margin:14px 0;font-variant-numeric:tabular-nums}
+#moderation-raw .mp-slopes h3{margin:0}
+#moderation-raw .mp-slopes th:not(:first-child),#moderation-raw .mp-slopes td{text-align:right}
+#moderation-raw .mp-slopes tbody tr{border-top:1px solid var(--mp-line)}
+#moderation-raw strong{font-size:1.25em;font-variant-numeric:tabular-nums}
+#moderation-raw summary{cursor:pointer;font-weight:600}
+#moderation-raw details p{max-width:74ch}
+#moderation-raw .mp-options{justify-content:flex-start}
+#moderation-raw #mp-status:empty{display:none}
+#moderation-raw .mp-determine {margin:14px 0 16px}
+#moderation-raw .mp-determine h3,#moderation-raw .mp-determine h4{margin:0}
+#moderation-raw .mp-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px 24px}
+#moderation-raw .mp-methods>div{border-top:1px solid var(--mp-line);padding-top:8px}
+#moderation-raw .mp-methods dl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px;margin:6px 0}
+#moderation-raw .mp-methods dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;user-select:all}
+#moderation-raw .mp-methods p{font-size:.92em}
+#moderation-raw #mp-converted{font-weight:600}
+#moderation-raw [hidden]{display:none!important}
+#moderation-raw .raw-scale,#moderation-raw .raw-sensitivity{margin:10px 0}
+#moderation-raw .raw-predictors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+#moderation-raw .raw-predictors fieldset{min-width:0;border:1px solid var(--mp-line);border-radius:6px}
+#moderation-raw .raw-predictors legend{font-weight:650;padding:0 4px}
+#moderation-raw .raw-predictors input[type=range]{display:block;width:100%;padding:3px 0;cursor:pointer;accent-color:var(--mp-lo)}
+#moderation-raw .raw-predictors output{display:block;margin:5px 0;font-size:.9em}
+#moderation-raw .raw-predictors select{max-width:100%}
+#moderation-raw .raw-overlay{margin-top:14px}
+#moderation-raw .raw-presets{border:0;margin:12px 0 0;padding:0;min-width:0}
+#moderation-raw .raw-presets legend{padding:0;margin-bottom:4px;font-weight:600}
+#moderation-raw .raw-presets button{font:inherit;color:inherit;cursor:pointer;background:var(--background,#fff);border:1px solid var(--mp-line);border-radius:5px;padding:5px 10px;margin:0 3px 4px 0}
+#moderation-raw .raw-presets button:hover,#moderation-raw .raw-presets button:focus-visible{border-color:var(--mp-lo)}
+#moderation-raw .raw-pattern-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px 14px}
+#moderation-raw .raw-pattern-group{display:grid;align-content:start;gap:4px}
+#moderation-raw .raw-pattern-group h4{font-size:1em;margin:0}
+#moderation-raw .raw-pattern-group button{display:flex;gap:8px;align-items:center;margin:0;text-align:left}
+#moderation-raw .raw-pattern-group svg{width:36px;height:22px;flex:none}
+#moderation-raw .raw-presets button[aria-pressed=true]{border-color:var(--mp-lo);box-shadow:inset 0 0 0 1px var(--mp-lo);font-weight:650;background:var(--secondary,var(--background,#fff))}
+#moderation-raw #raw-preset-note:empty{display:none}
+#moderation-raw .raw-predictors label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+#moderation-raw .raw-uncertainty{border-top:1px solid var(--mp-line);margin:8px 0;padding:8px 0}
+#moderation-raw .raw-uncertainty h3{margin:0 0 6px}
+#moderation-raw .raw-sensitivity tbody{font-variant-numeric:tabular-nums}
+</style>
+<script>
+/* Shared statistical functions for PAWS and one-/two-factor power. */
+/* One-random-factor C/N power engine; fully browser-compatible, no dependencies.
+   The Gauss-Kronrod integral evaluates noncentral-t rejection probability via a
+   chi-square-normal mixture; see documentation in HTML file. */
+(function (root) {
+'use strict';
+const LOG_SQRT_2PI = 0.5 * Math.log(2 * Math.PI);
+const G = 7;
+const L = [0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+function logGamma(z) {
+  if (!(z > 0)) return NaN;
+  if (z < 0.5) return Math.log(Math.PI) - Math.log(Math.sin(Math.PI*z)) - logGamma(1-z);
+  let x=L[0]; z--;
+  for(let i=1;i<L.length;i++) x+=L[i]/(z+i);
+  const t=z+G+0.5;
+  return LOG_SQRT_2PI+(z+0.5)*Math.log(t)-t+Math.log(x);
+}
+function polevl(x, p) {let ans=p[0];for(let j=1;j<p.length;j++) ans=ans*x+p[j];return ans;}
+function p1evl(x,p) {let ans=x+p[0];for(let j=1;j<p.length;j++)ans=ans*x+p[j];return ans;}
+const ERFT=[9.60497373987051638749,90.0260197203842689217,2232.00534594684319226,7003.32514112805075473,55592.3013010394962768];
+const ERFU=[33.5617141647503099647,521.357949780152679795,4594.32382970980127987,22629.0000613890934246,49267.3942608635921086];
+const ERCP=[2.46196981473530512524e-10,.564189564831068821977,7.46321056442269912687,48.6371970985681366614,196.520832956077098242,526.445194995477358631,934.528527171957607539,1027.55188689515710272,557.535335369399327526];
+const ERCQ=[13.2281951154744992508,86.7072140885989742329,354.937778887819891063,975.708501743205489754,1823.90916687909736289,2246.33760818710981792,1656.66309194161350182,557.535340817727675546];
+const ERCR=[.564189583547755073984,1.27536670759978104416,5.01905042251180477414,6.16021097993053585195,7.40974269950448939160,2.97886665372100240670];
+const ERCS=[2.26052863220117276590,9.39603524938001434673,12.0489539809696656605,17.0814450747565897222,9.60896809063285878198,3.36907645100081516050];
+function erf(x) {
+  if (Math.abs(x)>1) return x>=0 ? 1-erfc(x) : erfc(-x)-1;
+  return x*polevl(x*x,ERFT)/p1evl(x*x,ERFU);
+}
+function erfc(x) {
+  if (x<0) return 2-erfc(-x);
+  if (x<1) return 1-erf(x);
+  if (x>37.5) return 0;
+  const v=Math.exp(-x*x);
+  return v*(x<8 ? polevl(x,ERCP)/p1evl(x,ERCQ) : polevl(x,ERCR)/p1evl(x,ERCS));
+}
+function normalUpper(x) {return 0.5*erfc(x/Math.SQRT2);}
+function betaCF(a,b,x) {
+  const fpmin=1e-300;
+  const qab=a+b, qap=a+1, qam=a-1;
+  let c=1, d=1-qab*x/qap;
+  if(Math.abs(d)<fpmin)d=fpmin;
+  d=1/d; let h=d;
+  for(let m=1;m<=1000;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<fpmin)d=fpmin;
+    c=1+aa/c; if(Math.abs(c)<fpmin)c=fpmin;
+    d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<fpmin)d=fpmin;
+    c=1+aa/c; if(Math.abs(c)<fpmin)c=fpmin;
+    d=1/d;
+    const del=d*c;h*=del;
+    if(Math.abs(del-1)<5e-15) return h;
+  }
+  return h;
+}
+function betaI(x,a,b) {
+  if(x<=0)return 0;if(x>=1)return 1;
+  const bt=Math.exp(logGamma(a+b)-logGamma(a)-logGamma(b)+a*Math.log(x)+b*Math.log1p(-x));
+  if(x<(a+1)/(a+b+2))return bt*betaCF(a,b,x)/a;
+  return 1-bt*betaCF(b,a,1-x)/b;
+}
+function centralTUpper(t,nu){
+  if(t===0)return 0.5;
+  if(t<0)return 1-centralTUpper(-t,nu);
+  if(!Number.isFinite(t))return 0;
+  const x=nu/(nu+t*t);
+  return 0.5*betaI(x,nu/2,0.5);
+}
+function tCritical(alpha,nu) {
+  const target=alpha/2;
+  let hi=2;
+  while(centralTUpper(hi,nu)>target&&hi<1e12)hi*=2;
+  let lo=0;
+  for(let i=0;i<62;i++){
+    const mid=(lo+hi)/2;
+    if(centralTUpper(mid,nu)>target)lo=mid;
+    else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+// 15-point Kronrod rule, 7-point embedded Gauss rule on [-1,1].
+const GKX=[0.991455371120812639206854697526329,0.949107912342758524526189684047851,0.864864423359769072789712788640926,0.741531185599394439863864773280788,0.586087235467691130294144838258730,0.405845151377397166906606412076961,0.207784955007898467600689403773245,0];
+const GKW=[0.022935322010529224963732008058970,0.063092092629978553290700663189204,0.104790010322250183839876322541518,0.140653259715525918745189590510238,0.169004726639267902826583426598550,0.190350578064785409913256402421014,0.204432940075298892414161999234649,0.209482141084727828012999174891714];
+const GW={1:0.129484966168869693270611432679082,3:0.279705391489276667901467771423780,5:0.381830050505118944950369775488975,7:0.417959183673469387755102040816327};
+function gk15(fn,a,b){
+  const mid=(a+b)/2, half=(b-a)/2;
+  const f0=fn(mid);let g=GW[7]*f0, k=GKW[7]*f0;
+  for(let i=0;i<7;i++){
+    const v=fn(mid-half*GKX[i])+fn(mid+half*GKX[i]);
+    k+=GKW[i]*v;
+    if(GW[i])g+=GW[i]*v;
+  }
+  return {value:k*half,error:Math.abs(k-g)*half};
+}
+function adaptiveGK(fn,a,b,eps=1e-12){
+  let panels=0;
+  function integrate(a,b,tol,level){
+    const q=gk15(fn,a,b);panels++;
+    if(q.error<=tol||level>=22)return q.value;
+    const mid=(a+b)/2;
+    return integrate(a,mid,tol/2,level+1)+integrate(mid,b,tol/2,level+1);
+  }
+  return integrate(a,b,eps,0);
+}
+function gammaStirlingCorrection(a){
+  const z=1/a, z2=z*z;
+  return z/12-z*z2/360+z*z2*z2/1260-z*z2*z2*z2/1680+z*z2*z2*z2*z2/1188;
+}
+function expm1MinusX(x){
+  if(Math.abs(x)>0.1)return Math.expm1(x)-x;
+  let term=x*x/2,sum=term;
+  for(let k=3;k<35;k++){term*=x/k;sum+=term;if(Math.abs(term)<1e-18*Math.max(1,Math.abs(sum)))break;}
+  return sum;
+}
+function power(alpha,nu,noncentrality){
+  if(!(nu>0&&alpha>0&&alpha<1)||!(noncentrality>=0))return NaN;
+  if(noncentrality===Infinity)return 1;
+  if(noncentrality===0)return alpha;
+  const tcrit=tCritical(alpha,nu), a=nu/2;
+  const c=a>=25 ? -LOG_SQRT_2PI-gammaStirlingCorrection(a) :
+    Math.log(2)-0.5*Math.log(2*nu)+a*(Math.log(a)-1)-logGamma(a);
+  const scale=Math.sqrt(2/nu);
+  function integrand(z){
+    const u=z*scale;
+    const logdensity=c-a*expm1MinusX(u);
+    if(logdensity<-745)return 0;
+    const w=Math.exp(u/2);
+    const critical=tcrit*w;
+    const reject=normalUpper(critical-noncentrality)+normalUpper(critical+noncentrality);
+    return Math.exp(logdensity)*reject;
+  }
+  // This covers omitted chi-square mass < 2e-14 for nu >= 2.
+  const result=adaptiveGK(integrand,Math.min(-38,-90/nu),20,4e-13);
+  return Math.min(1,Math.max(0,result));
+}
+root.StatMath={logGamma,erfc,normalUpper,betaI,centralTUpper,tCritical,power};
+root.OneFactorPower=root.StatMath;
+if(typeof module!=='undefined'&&module.exports)module.exports=root.StatMath;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+(() => {
+  const root=document.getElementById('moderation-raw'), $=s=>root.querySelector(s);
+  const svg=$('.mp-chart'), design=$('#mp-design'), alpha=$('#mp-alpha'), desired=$('#mp-power');
+  const ns='http://www.w3.org/2000/svg', values=[2.85,3.25,2.75,3.55];
+  function element(tag,attrs,parent=svg){
+    const node=document.createElementNS(ns,tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    parent.append(node);return node;
+  }
+  const plotClip=element('rect',{},element('clipPath',{id:'raw-band-clip'},element('defs',{})));
+  const grid=element('g',{}), bands=element('g',{id:'raw-bands','pointer-events':'none','clip-path':'url(#raw-band-clip)'}), colors=['var(--mp-lo)','var(--mp-hi)'];
+  const lines=colors.map((color,w)=>element('line',{stroke:color,'stroke-width':3,'stroke-dasharray':w?'7 4':'none'}));
+  const meanLine=element('line',{id:'mp-mean-line',stroke:'currentColor','stroke-width':2,'stroke-dasharray':'1 5','stroke-linecap':'round','pointer-events':'none'});
+  const meanTitle=element('title',{},meanLine);
+  const fields=[], handles=[];
+  let drag=null, coords, nFrame=0;
+  const fmt=n=>Number(n.toFixed(4)).toString();
+  const ffmt=n=>n===0?'0':Number(n.toPrecision(5)).toString();
+  const rawValue=id=>$('#'+id).valueAsNumber;
+  const display=n=>Number.isFinite(n)?Number(n.toPrecision(7)).toString():'—';
+  function addSlider(field,caption){
+    const slider=document.createElement('input');
+    slider.type='range';slider.id=field.id+'-slider';slider.setAttribute('aria-label',caption);
+    field.parentElement.after(slider);
+    function sync(){
+      const value=field.valueAsNumber;
+      if(!(value>0))return;
+      if(!slider.hasAttribute('max')||value>Number(slider.max)||value<Number(slider.min)){
+        const unit=10**Math.floor(Math.log10(value));
+        slider.min=unit/20;slider.max=unit*(value/unit<=2?2:10);slider.step=unit/20;
+      }
+      slider.value=value;
+    }
+    slider.addEventListener('input',()=>{field.value=slider.value;});
+    slider.addEventListener('wheel',e=>{
+      if(!e.deltaY||e.ctrlKey)return;
+      e.preventDefault();
+      if(e.deltaY<0)slider.stepUp();else slider.stepDown();
+      slider.dispatchEvent(new Event('input',{bubbles:true}));
+    },{passive:false});
+    field.addEventListener('input',sync);sync();return slider;
+  }
+  addSlider($('#raw-ysd'),'Adjust Y SD');
+  const axes={};
+  for(const name of ['X','W']){
+    const box=document.createElement('fieldset'), legend=document.createElement('legend');
+    legend.textContent=name+(name==='X'?' · predictor':' · moderator');box.append(legend);$('#raw-outcome').before(box);
+    const row={};
+    for(const [key,caption,value] of [['min','Minimum',1],['max','Maximum',5],['lo','Minimum (low group)',0],['hi','Maximum (high group)',1],['mean','Mean (M)',3],['sd','SD',1],['p','Proportion in high group',.5]]){
+      const label=document.createElement('label'), input=document.createElement('input');
+      label.textContent=caption;input.type='number';input.step='any';input.value=value;input.id='raw-'+name+'-'+key;input.setAttribute('aria-label',name+' '+caption);label.append(input);box.append(label);row[key]=input;
+    }
+    row.slider=addSlider(row.sd,'Adjust '+name+' SD');
+    row.note=document.createElement('output');box.append(row.note);axes[name]=row;
+  }
+  function axisInfo(name){
+    const row=axes[name],binary=design.value===(name==='X'?'bc':'cb');
+    for(const key of ['min','max','mean','sd'])row[key].parentElement.hidden=binary;
+    for(const key of ['lo','hi','p'])row[key].parentElement.hidden=!binary;
+    row.slider.hidden=binary;
+    const lo=binary?row.lo.valueAsNumber:row.mean.valueAsNumber-row.sd.valueAsNumber;
+    const hi=binary?row.hi.valueAsNumber:row.mean.valueAsNumber+row.sd.valueAsNumber;
+    const span=hi-lo,p=row.p.valueAsNumber,mean=binary?lo+span*p:row.mean.valueAsNumber;
+    const sd=binary?span*Math.sqrt(p*(1-p)):row.sd.valueAsNumber;
+    row.note.textContent=binary?'SD from group allocation = '+display(sd):'Low / middle / high　'+[lo,mean,hi].map(display).join(' / ');
+    return {binary,lo,hi,span,p,mean,sd,min:binary?lo:row.min.valueAsNumber,max:binary?hi:row.max.valueAsNumber};
+  }
+  const xNames=x=>[x.lo,x.hi].map(v=>'X = '+display(v));
+  const wNames=w=>[w.lo,w.hi].map((v,k)=>(w.binary?(k?'High W':'Low W'):(k?'W at M + SD':'W at M − SD'))+' ('+display(v)+')');
+  let previousGrid;
+  function updateProbes(x,w){
+    if(![x,w].every(a=>Number.isFinite(a.span)&&a.span>0&&a.sd>0))return;
+    if(previousGrid?.design===design.value){
+      const old=previousGrid;
+      const changed=(a,b)=>!a.binary&&(a.lo!==b.lo||a.hi!==b.hi);
+      if(changed(x,old.x)||changed(w,old.w)){
+        if(!fields.every(f=>Number.isFinite(f.valueAsNumber)))return;
+        const fractions=(a,b)=>a.binary?[0,1]:[a.lo,a.hi].map(v=>(v-b.lo)/b.span);
+        const tx=fractions(x,old.x),tw=fractions(w,old.w);
+        const [a,b,c,d]=values;
+        const next=tw.flatMap(v=>tx.map(u=>a+u*(b-a)+v*((c-a)+u*((d-c)-(b-a)))));
+        if(!next.every(Number.isFinite))return;
+        next.forEach((v,i)=>{values[i]=v;fields[i].value=Number(v.toPrecision(13));});
+      }
+    }
+    previousGrid={x,w,design:design.value};
+  }
+  function meanPredictions(w){
+    const fraction=(w.mean-w.lo)/w.span;
+    return [0,1].map(k=>values[k]+fraction*(values[2+k]-values[k]));
+  }
+  const tbody=$('.mp-edit tbody');
+  const rows=Array.from({length:2},()=>{const row=tbody.insertRow();const th=document.createElement('th');th.scope='row';row.append(th);return row;});
+  values.forEach((v,i)=>{
+    const w=Math.floor(i/2),color=colors[w], field=document.createElement('input');
+    field.type='number';field.step='any';field.value=v;rows[w].insertCell().append(field);fields.push(field);
+    const g=element('g',{class:'mp-handle',tabindex:0,role:'button'});
+    element('circle',{r:14,fill:'transparent',class:'mp-hit'},g);
+    if(w)element('path',{d:'M 0 -7 L 7 0 L 0 7 L -7 0 Z',fill:color},g);
+    else element('circle',{r:6,fill:color},g);
+    handles.push(g);
+    field.addEventListener('input',()=>{if(Number.isFinite(field.valueAsNumber)){values[i]=field.valueAsNumber;}refresh();});
+    g.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;e.preventDefault();g.focus({preventScroll:true});g.setPointerCapture(e.pointerId);drag={i,id:e.pointerId,coords,start:values[i],startY:e.clientY};});
+    window.addEventListener('pointermove',e=>{
+      if(drag?.i!==i||drag.id!==e.pointerId)return;
+      const {half,top,bottom}=drag.coords;
+      const v=drag.start+(drag.startY-e.clientY)*2*half/(bottom-top);
+      values[i]=Math.max(rawValue('raw-ylo'),Math.min(rawValue('raw-yhi'),Number(v.toPrecision(12))));field.value=values[i];refresh();
+    });
+    for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{if(drag?.i===i && drag.id===e.pointerId){drag=null;refresh();}});
+    g.addEventListener('keydown',e=>{
+      if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+      e.preventDefault();
+      const step=coords.half*2*(e.shiftKey?.1:.01), next=values[i]+(e.key==='ArrowUp'?step:-step);
+      values[i]=Math.max(rawValue('raw-ylo'),Math.min(rawValue('raw-yhi'),+next.toPrecision(12)));
+      field.value=values[i];refresh();
+    });
+  });
+  function intervalWidths(x,w,fit,mode,n){
+    const note=$('#raw-band-note'),auto=$('#raw-n-source').value==='power';
+    if(mode==='none'){note.textContent='';return;}
+    if(!fit){note.textContent='';return;}
+    const sigma=Math.sqrt(fit.residual);
+    if(mode==='spread'){
+      note.textContent='Outcome scatter extends '+display(sigma)+' Y units above and below each mean (one residual SD).';
+      return ()=>sigma;
+    }
+    if(!Number.isSafeInteger(n)||n<5){
+      note.textContent=auto?'A required N is unavailable. Choose “Enter N” to preview the CIs at a specified sample size.':'Enter a whole-number N of at least 5 for the CI preview.';
+      return;
+    }
+    const scale=StatMath.tCritical(.05,n-4)*sigma/Math.sqrt(n);
+    note.textContent='Approximate pointwise 95% CIs for mean Y at N = '+n.toLocaleString('en-US')+(auto?', the sample size required for '+display(desired.valueAsNumber*100)+'% interaction-test power.':'.');
+    return (xv,wv)=>scale*Math.hypot(1,(xv-x.mean)/x.sd)*Math.hypot(1,(wv-w.mean)/w.sd);
+  }
+  function draw({x:predictor,w,m,fit,plannedN}){
+    const equation=$('#mp-regression');
+    equation.hidden=!m;
+    equation.textContent=m?regressionEquation(predictor,w,m):'';
+    const W=svg.clientWidth||550, left=48,right=W-32;
+    const xPixel=v=>left+(v-predictor.min)/(predictor.max-predictor.min)*(right-left);
+    const x=[predictor.lo,predictor.hi].map(xPixel);
+    const xn=xNames(predictor),wn=wNames(w);
+    xn.forEach((s,k)=>$('#mp-col'+k).textContent=s);
+    wn.forEach((s,k)=>rows[k].firstChild.textContent=s);
+    $('.mp-low').textContent='●　'+wn[0];$('.mp-high').textContent='◆　'+wn[1];
+    $('#mp-mean-label').textContent='···　W at M ('+display(w.mean)+')';
+    $('#mp-mean-label').hidden=w.binary;
+    const halfWidth=intervalWidths(predictor,w,fit,$('#raw-band').value,plannedN);
+    svg.style.visibility=m?'visible':'hidden';
+    bands.replaceChildren();
+    if(svg.style.visibility==='hidden')return;
+    const mids=meanPredictions(w);
+    const showMean=!w.binary&&w.span>0&&mids.every(Number.isFinite);
+    const ymin=rawValue('raw-ylo'),ymax=rawValue('raw-yhi');
+    let clipped=false;
+    const series=[{yv:values.slice(0,2),wv:w.lo,color:colors[0]},{yv:values.slice(2),wv:w.hi,color:colors[1]}];
+    if(showMean)series.push({yv:mids,wv:w.mean,color:'currentColor'});
+    if(halfWidth)for(const s of series){
+      const steps=predictor.binary?1:32;
+      s.points=Array.from({length:steps+1},(_,i)=>{
+        const f=i/steps,mu=s.yv[0]+f*(s.yv[1]-s.yv[0]),h=halfWidth(predictor.lo+f*predictor.span,s.wv);
+        if(mu-h<ymin||mu+h>ymax)clipped=true;
+        return {px:x[0]+f*(x[1]-x[0]),lower:mu-h,upper:mu+h};
+      });
+    }
+    if(clipped)$('#raw-band-note').textContent+=' The bands extend beyond the displayed Y range.';
+    const half=(ymax-ymin)/2,mid=ymin+half;
+    coords={mid,half,top:30,bottom:238};
+    Object.entries({x:0,y:coords.top,width:W,height:coords.bottom-coords.top}).forEach(([k,v])=>plotClip.setAttribute(k,v));
+    const y=v=>coords.top+(mid+half-v)/(2*half)*(coords.bottom-coords.top);
+    grid.replaceChildren();const label=(xx,yy,str,anchor='middle')=>{element('text',{x:xx,y:yy,'text-anchor':anchor},grid).textContent=str;};
+    label(2,15,'Expected Y','start');
+    for(const t of [mid-half,mid-half/2,mid,mid+half/2,mid+half]){element('line',{x1:left,x2:right,y1:y(t),y2:y(t),stroke:'var(--mp-line)'},grid);label(left-6,y(t)+4,fmt(t),'end');}
+    const axisValues=new Set([predictor.min,predictor.max]);
+    if(!predictor.binary){
+      for(const v of [predictor.mean,predictor.lo,predictor.hi]){
+        const fits=[...axisValues].every(u=>Math.abs(xPixel(u)-xPixel(v))>10+3.6*(display(u).length+display(v).length));
+        if(fits)axisValues.add(v);
+      }
+    }
+    for(const v of axisValues){
+      const px=xPixel(v);
+      element('line',{x1:px,x2:px,y1:coords.bottom,y2:coords.bottom+5,stroke:'var(--mp-line)'},grid);
+      label(px,259,display(v));
+    }
+    label((left+right)/2,280,predictor.binary?'X (group code)':'X');
+    if(halfWidth)series.forEach((s,idx)=>{
+      if(predictor.binary){
+        for(const pt of s.points){
+          const px=pt.px+[-7,7,0][idx],bottom=y(pt.lower),top=y(pt.upper);
+          element('path',{d:`M ${px-4} ${top} h 8 M ${px} ${top} V ${bottom} M ${px-4} ${bottom} h 8`,fill:'none',stroke:s.color,'stroke-width':2,opacity:.65},bands);
+        }
+      }else{
+        const edge=(p,v)=>p.px+','+y(p[v]);
+        const boundary=[...s.points.map(p=>edge(p,'upper')),...s.points.slice().reverse().map(p=>edge(p,'lower'))];
+        element('polygon',{points:boundary.join(' '),fill:s.color,'fill-opacity':idx===2?.055:.13,stroke:s.color,'stroke-opacity':.3,'stroke-width':.75},bands);
+      }
+    });
+    // Separate only coincident handles horizontally so either remains draggable.
+    const xp=values.map((v,i)=>x[i%2]+(Math.abs(y(values[i%2])-y(values[2+i%2]))<18?(i<2?-8:8):0));
+    for(let w=0;w<2;w++){
+      for(let k=0;k<2;k++){const i=w*2+k;lines[w].setAttribute('x'+(k+1),x[k]);lines[w].setAttribute('y'+(k+1),y(values[i]));}
+    }
+    const continuousW=showMean;
+    meanLine.setAttribute('display',continuousW?'inline':'none');
+    if(continuousW){
+      mids.forEach((v,k)=>{meanLine.setAttribute('x'+(k+1),x[k]);meanLine.setAttribute('y'+(k+1),y(v));});
+      meanTitle.textContent='Mean W ('+display(w.mean)+'): '+xn.map((name,k)=>name+', expected Y '+fmt(mids[k])).join('; ');
+    }
+    svg.setAttribute('aria-label','Moderation plot with four adjustable endpoints for low and high W.'+(continuousW?' '+meanTitle.textContent:'')+' '+$('#raw-band-note').textContent);
+    handles.forEach((g,i)=>{const name=wn[i>>1]+', '+xn[i%2];g.setAttribute('transform','translate('+xp[i]+' '+y(values[i])+')');g.setAttribute('data-tooltip',name+', expected Y '+display(values[i]));g.setAttribute('aria-label',name+', expected Y '+values[i]+'. Adjust with up and down arrows.');fields[i].setAttribute('aria-label',name);});
+  }
+  function solveN(f2,a,pw){
+    const power=n=>StatMath.power(a,n-4,Math.sqrt(n*f2));
+    const cap=1000000;let lo=4,hi=8;
+    while(hi<cap&&power(hi)<pw){lo=hi;hi=Math.min(2*hi,cap);}
+    if(power(hi)<pw)return Infinity;
+    while(hi-lo>1){const mid=Math.floor((hi+lo)/2);if(power(mid)>=pw)hi=mid;else lo=mid;}
+    return hi;
+  }
+  const formatN=n=>n===Infinity?'> 1,000,000':Number.isFinite(n)?n.toLocaleString('en-US'):'—';
+  function validRange(min,max){return max>min&&Number.isFinite(max-min);}
+  function outside(value,min,max){
+    const tolerance=4*Number.EPSILON*Math.max(Math.abs(value),Math.abs(min),Math.abs(max));
+    return value<min-tolerance||value>max+tolerance;
+  }
+  function validateScales(x,w,ymin,ymax){
+    for(const [name,v] of [['X',x],['W',w]]){
+      if(v.binary && !(v.span>0))throw Error('For '+name+', enter a high group code greater than the low group code.');
+      if(v.binary && !(v.p>0 && v.p<1))throw Error('Enter a '+name+' group proportion strictly between 0 and 1.');
+      if(!Number.isFinite(v.mean)||!(v.sd>0)||!(v.span>0)||!Number.isFinite(v.span))throw Error('Enter a finite mean and a positive SD that gives distinct low and high values for '+name+'.');
+      if(!validRange(v.min,v.max))throw Error('Enter a '+name+' maximum greater than its minimum.');
+      if(outside(v.lo,v.min,v.max)||outside(v.hi,v.min,v.max))throw Error(name+' at M − SD and M + SD ('+display(v.lo)+' and '+display(v.hi)+') must fit within its scale. Adjust the range, mean, or SD.');
+    }
+    if(!validRange(ymin,ymax))throw Error('Enter a Y maximum greater than its minimum.');
+  }
+  function model(x,w){
+    const ymin=rawValue('raw-ylo'),ymax=rawValue('raw-yhi');
+    validateScales(x,w,ymin,ymax);
+    if(!fields.every(f=>Number.isFinite(f.valueAsNumber)))throw Error('Enter all four expected Y values.');
+    if(values.some(v=>outside(v,ymin,ymax)))throw Error('The four expected Y values must be within the Y scale ('+display(ymin)+' to '+display(ymax)+'). Adjust the predictions or the Y range.');
+    return effectsFromEndpoints(x,w,values);
+  }
+  function effectsFromEndpoints(x,w,endpoints){
+    const [a,b,c,d]=endpoints;
+    const change=(d-c)-(b-a);
+    const nearZero=Math.abs(change)<=4*Number.EPSILON*Math.max(...endpoints.map(Math.abs));
+    const coefficient=nearZero?0:change/(x.span*w.span);
+    const lowSlopeX=(b-a)/x.span,lowSlopeW=(c-a)/w.span;
+    const slopeX=lowSlopeX+coefficient*(w.mean-w.lo);
+    const slopeW=lowSlopeW+coefficient*(x.mean-x.lo);
+    const special=(coefficient*x.sd*w.sd)**2;
+    const signal=(slopeX*x.sd)**2+(slopeW*w.sd)**2+special;
+    if(![coefficient,special,signal].every(Number.isFinite))throw Error('These values exceed numerical precision. Rescale the units.');
+    return {coefficient,lowSlopeX,lowSlopeW,special,signal};
+  }
+  function regressionEquation(x,w,{coefficient,lowSlopeX,lowSlopeW}){
+    const bx=lowSlopeX-coefficient*w.lo,bw=lowSlopeW-coefficient*x.lo;
+    const intercept=values[0]-lowSlopeX*x.lo-bw*w.lo;
+    const terms=[intercept,bx,bw,coefficient];
+    const corners=[[x.lo,w.lo],[x.hi,w.lo],[x.lo,w.hi],[x.hi,w.hi]];
+    const tolerance=.0025*(rawValue('raw-yhi')-rawValue('raw-ylo'));
+    function expression(numbers,X,W){
+      const [constant,...slopes]=numbers;
+      const symbols=[X,W,'('+X+' × '+W+')'];
+      return 'Ŷ ≈ '+constant.replace(/^-/,'−')+slopes.map((n,i)=>(Number(n)<0?' − ':' + ')+n.replace(/^-/,'')+' '+symbols[i]).join('');
+    }
+    // Prefer short coefficients, then add precision if the displayed equation
+    // would miss a plotted endpoint or round a nonzero interaction to zero.
+    for(const digits of [2,4,8,12]){
+      const numbers=terms.map(v=>v.toFixed(digits).replace(/^-0(\.0+)$/,'0$1'));
+      const [a,b,c,d]=numbers.map(Number);
+      if((coefficient===0||d!==0)&&corners.every(([X,W],i)=>Math.abs(a+b*X+c*W+d*X*W-values[i])<=tolerance)){
+        return expression(numbers,'X','W');
+      }
+    }
+    // At very large offsets, evaluate the equivalent equation at the low probes.
+    const offset=(name,v)=>v===0?name:'('+name+(v<0?' + ':' − ')+Math.abs(v)+')';
+    return expression([values[0],lowSlopeX,lowSlopeW,coefficient].map(v=>Number(v.toPrecision(12)).toString()),offset('X',x.lo),offset('W',w.lo));
+  }
+  function varianceFit(m,sd,resid){
+    if(!(Number.isFinite(sd)&&sd>0))throw Error('Enter a positive Y SD.');
+    const residual=resid?sd*sd:sd*sd-m.signal;
+    if(!(residual>0))throw Error('The lines and predictor spreads require an overall Y SD greater than '+display(Math.sqrt(m.signal))+'. Revise the assumptions or enter a residual SD.');
+    const total=resid?sd*sd+m.signal:sd*sd;
+    if(!Number.isFinite(total))throw Error('The Y variance exceeds numerical precision. Rescale Y.');
+    return {residual,total,delta:m.special/total,f2:m.special/residual,partial:m.special/(m.special+residual)};
+  }
+  // Signed ranks describe each line from low to high X, first at low W,
+  // then at high W. A magnitude of two marks the steeper same-direction line.
+  const patternGroups=[
+    ['Both lines rise or fall',[
+      ['fall-gentler','Both fall · gentler at high W',-2,-1],
+      ['fall-steeper','Both fall · steeper at high W',-1,-2],
+      ['rise-gentler','Both rise · gentler at high W',2,1],
+      ['rise-steeper','Both rise · steeper at high W',1,2]]],
+    ['One line is flat',[
+      ['positive-high','Positive only at high W',0,1],
+      ['positive-low','Positive only at low W',1,0],
+      ['negative-high','Negative only at high W',0,-1],
+      ['negative-low','Negative only at low W',-1,0]]],
+    ['Crossover as W increases',[
+      ['up-down','Positive to negative',1,-1],
+      ['down-up','Negative to positive',-1,1]]]
+  ];
+  function shapeWithGap(low,high,gap,fanOut){
+    const contrast=high-low;
+    const offset=fanOut?Math.sign(contrast)*gap:-contrast-Math.sign(contrast)*gap;
+    return [0,low,offset,offset+high];
+  }
+  function* exampleShapes(pattern){
+    if(!pattern){
+      const interaction=Math.random()<.5?-1:1;
+      const mainX=5*(Math.random()-.5),mainW=5*(Math.random()-.5);
+      for(const weight of [1,.5,.25,.125,.0625,.015625,0]){
+        const a=mainX*weight,b=mainW*weight;
+        yield [interaction-a-b,-interaction+a-b,-interaction-a+b,interaction+a+b];
+      }
+      return;
+    }
+    const {low,high}=pattern;
+    if(low*high<0){
+      const share=.2+.6*Math.random(),cross=.15+.7*Math.random();
+      for(const [r,t] of [[share,cross],[.5,.5]]){
+        yield [-t*low*r,(1-t)*low*r,-t*high*(1-r),(1-t)*high*(1-r)];
+      }
+      return;
+    }
+    const weak=.12+.65*Math.random(),gap=.05+.5*Math.random(),fanOut=Math.random()<.5;
+    const both=low!==0&&high!==0;
+    for(const weight of [1,.5,.125,.01,.0001,.000001,0]){
+      if(both&&weight===0)break;
+      const magnitude=rank=>both?Math.sign(rank)*(weak*weight+Math.abs(rank)-1):rank;
+      for(const direction of [fanOut,!fanOut]){
+        yield shapeWithGap(magnitude(low),magnitude(high),gap*weight,direction);
+      }
+    }
+  }
+  function matchesPattern([a,b,c,d],pattern){
+    if(!pattern)return true;
+    const low=b-a,high=d-c;
+    if(Math.sign(low)!==Math.sign(pattern.low)||Math.sign(high)!==Math.sign(pattern.high))return false;
+    if(pattern.low*pattern.high<0)return Math.sign(a-c)*Math.sign(b-d)<0;
+    return Math.sign(Math.abs(high)-Math.abs(low))===Math.sign(Math.abs(pattern.high)-Math.abs(pattern.low));
+  }
+  function randomEndpoints(x,w,target,pattern){
+    const ymin=rawValue('raw-ylo'),ymax=rawValue('raw-yhi'),width=ymax-ymin;
+    const sd=rawValue('raw-ysd'),resid=$('#raw-sdtype').value==='resid';
+    validateScales(x,w,ymin,ymax);
+    if(!(sd>0&&Number.isFinite(sd*sd)&&sd*sd>0))throw Error('Enter a positive Y SD with a finite variance.');
+    let smallestSpan=Infinity;
+    for(const shape of exampleShapes(pattern)){
+      const m=effectsFromEndpoints(x,w,shape);
+      // Scaling all four means by k multiplies every explained variance by k².
+      const k=sd/Math.sqrt(m.special/target+(resid?0:m.signal));
+      const low=Math.min(...shape),span=k*(Math.max(...shape)-low);
+      if(!Number.isFinite(span))throw Error('Rescale the variables to calculate this preset accurately.');
+      smallestSpan=Math.min(smallestSpan,span);
+      if(outside(span,0,width))continue;
+      const base=ymin+Math.random()*Math.max(0,width-span);
+      let points=shape.map(v=>Math.max(ymin,Math.min(ymax,base+(v-low)*k)));
+      if(!pattern&&points.every((v,i)=>v===values[i]))points=points.map(v=>ymin+(ymax-v));
+      // Prefer readable editable values, then retain more digits if necessary.
+      for(const digits of [8,12,17]){
+        const candidate=points.map(v=>Math.min(ymax,Math.max(ymin,+v.toPrecision(digits))));
+        if(!matchesPattern(candidate,pattern))continue;
+        const measured=effectsFromEndpoints(x,w,candidate);
+        if(!resid&&sd*sd<=measured.signal)continue;
+        const achieved=varianceFit(measured,sd,resid).f2;
+        if(Math.abs(achieved-target)<=target*1e-8)return candidate;
+      }
+    }
+    if(outside(smallestSpan,0,width)){
+      const reason=pattern?'The selected pattern and size did not fit the Y range.':'For this f², the Y range needs a width of at least '+display(smallestSpan)+'.';
+      throw Error(reason+' Widen the Y range, reduce the Y SD, or choose a smaller f².');
+    }
+    throw Error('These units leave too little numerical precision for this f². Recenter or rescale the variables.');
+  }
+  const patterns=new Map();
+  for(const [heading,entries] of patternGroups){
+    const group=document.createElement('div'),title=document.createElement('h4');
+    group.className='raw-pattern-group';title.textContent=heading;group.append(title);$('.raw-pattern-grid').append(group);
+    for(const [id,label,low,high] of entries){
+      patterns.set(id,{label,low,high});
+      const button=document.createElement('button'),icon=document.createElementNS(ns,'svg');
+      button.type='button';button.dataset.pattern=id;button.setAttribute('aria-pressed','false');
+      icon.setAttribute('aria-hidden','true');icon.setAttribute('viewBox','0 0 36 22');
+      const example=low*high<0?[-low/2,low/2,-high/2,high/2]:shapeWithGap(low,high,.35,true);
+      const min=Math.min(...example),range=Math.max(...example)-min;
+      for(let i=0;i<2;i++)element('line',{x1:2,x2:34,y1:19-16*(example[2*i]-min)/range,y2:19-16*(example[2*i+1]-min)/range,stroke:colors[i],'stroke-width':2,'stroke-dasharray':i?'4 2':'none'},icon);
+      button.append(icon,document.createTextNode(label));group.append(button);
+    }
+  }
+  let patternId='any',selectedSize=null;
+  function applyPreset(button){
+    if(button.dataset.pattern)patternId=button.dataset.pattern;
+    if(button.dataset.f2)selectedSize=Number(button.dataset.f2);
+    const note=$('#raw-preset-note'),pattern=patterns.get(patternId);
+    try{
+      const x=axisInfo('X'),w=axisInfo('W');
+      let target=selectedSize;
+      if(target===null){
+        updateProbes(x,w);
+        // Preserve a custom effect when the user chooses the shape first.
+        let current;
+        try{current=varianceFit(model(x,w),rawValue('raw-ysd'),$('#raw-sdtype').value==='resid').f2;}catch{}
+        if(current>0&&Number.isFinite(current))target=current;
+        else target=selectedSize=.02;
+      }
+      const points=randomEndpoints(x,w,target,pattern);
+      previousGrid={x,w,design:design.value};
+      points.forEach((v,i)=>{values[i]=v;fields[i].value=v;});
+      refresh();
+      note.textContent='Drew a new plot with interaction f² = '+ffmt(target)+(pattern?' · '+pattern.label:'')+'.';
+    }catch(e){note.textContent=e.message+' The graph still shows the previous values.';}
+    for(const b of root.querySelectorAll('[data-pattern]'))b.setAttribute('aria-pressed',String(b.dataset.pattern===patternId));
+    for(const b of root.querySelectorAll('[data-f2]'))b.setAttribute('aria-pressed',String(Number(b.dataset.f2)===selectedSize));
+  }
+  for(const button of root.querySelectorAll('.raw-presets button')){
+    if(button.dataset.f2)button.setAttribute('aria-pressed','false');
+    button.addEventListener('click',()=>applyPreset(button));
+  }
+  function showSlopePower({x,w,m,fit,plannedN}){
+    const a=alpha.valueAsNumber, target=desired.valueAsNumber;
+    const validAlpha=Number.isFinite(a)&&alpha.validity.valid;
+    const validTarget=Number.isFinite(target)&&desired.validity.valid;
+    const validN=Number.isSafeInteger(plannedN)&&plannedN>=5;
+    $('#raw-effect-head').textContent=x.binary?'High X − low X':'Slope of X';
+    $('#raw-power-head').textContent=validN?'Power at N = '+formatN(plannedN):'Power at planned N';
+    $('#raw-target-head').textContent=validTarget?'N for '+display(target*100)+'% power':'N for target power';
+    $('#raw-slopes-question').textContent=x.binary?'At each W, how much power do you have to detect the expected difference in mean Y between the two X groups?':'At each W, how much power do you have to detect a nonzero change in mean Y per one-unit increase in X?';
+    const table=$('#raw-slopes');
+    table.replaceChildren();
+    const notes=[];
+    if(fit&&validAlpha){
+      notes.push('Each row is a separate two-sided test at α = '+display(a)+', without adjustment for multiple tests or a requirement that the interaction first be significant.');
+      if(!validN)notes.push('Enter a planned N of at least 5 to see power at a specific sample size.');
+    }
+    const [lowLabel,highLabel]=wNames(w);
+    const lowChange=values[1]-values[0],highChange=values[3]-values[2];
+    const probes=[[lowLabel,w.lo,lowChange]];
+    if(!w.binary){
+      const sum=lowChange+highChange;
+      const roundoff=4*Number.EPSILON*Math.max(Math.abs(lowChange),Math.abs(highChange),...values.map(Math.abs));
+      probes.push(['W at M ('+display(w.mean)+')',w.mean,Math.abs(sum)<=roundoff?0:sum/2]);
+    }
+    probes.push([highLabel,w.hi,highChange]);
+    let hasFlatSlope=false;
+    for(const [label,wv,change] of probes){
+      const row=table.insertRow(),heading=document.createElement('th');
+      heading.scope='row';heading.textContent=label;row.append(heading);
+      const slope=change/x.span;
+      row.insertCell().textContent=m?display(x.binary?change:slope):'—';
+      const powerCell=row.insertCell(),nCell=row.insertCell();
+      powerCell.textContent=nCell.textContent='—';
+      if(!fit||!validAlpha)continue;
+      const z=(wv-w.mean)/w.sd;
+      const signalPerRootN=Math.abs(change)*(x.sd/x.span)/(Math.sqrt(fit.residual)*Math.hypot(1,z));
+      if(validN){
+        const p=StatMath.power(a,plannedN-4,Math.sqrt(plannedN)*signalPerRootN);
+        powerCell.textContent=p>=.9995?'>99.9%':p<.001?'<0.1%':(100*p).toFixed(1)+'%';
+      }
+      if(change===0){
+        hasFlatSlope=true;
+        if(validTarget)nCell.textContent='Unattainable';
+      }else if(validTarget){
+        nCell.textContent=formatN(solveN(signalPerRootN**2,a,target));
+      }
+    }
+    if(hasFlatSlope)notes.push('For a zero slope, the rejection probability equals α at every N.');
+    $('#raw-slopes-note').textContent=notes.join(' ');
+  }
+  function calculate({m,fit,resid,sd,error}){
+    $('#mp-assumptions').textContent='Power assumes independent observations, independent X and W, and constant residual variance in Y ~ X + W + X × W. The pointwise planning CIs approximate the design matrix using the specified population means, SDs, and group allocations. They use a 95% t critical value with N − 4 degrees of freedom. Realized study intervals will depend on the observed design and residuals.';
+    $('#raw-sens-label').textContent=resid?'Residual Y SD':'Overall Y SD';
+    $('#raw-sd-note').textContent=resid?'Use the typical scatter of Y around the fitted moderation surface.':'Use the across-person SD of the outcome score. The model subtracts explained variance to obtain residual variance.';
+    const transfer=v=>Number(v.toPrecision(12)).toString();
+    let message=error,n;
+    $('#raw-outcome-note').textContent=fit?(resid?'Implied overall SD = ':'Implied residual SD = ')+display(Math.sqrt(resid?fit.total:fit.residual)):'';
+    const validGoal=alpha.value && desired.value && alpha.validity.valid && desired.validity.valid;
+    if(fit)try{
+      if(!validGoal)throw Error('Enter α from 0.0001 to 0.25 and target power from 0.50 to 0.9999.');
+      if(m.special===0)throw Error('The lines are parallel. There is no interaction to detect.');
+      n=solveN(fit.f2,alpha.valueAsNumber,desired.valueAsNumber);
+      if(n===Infinity)message='The required N exceeds the calculation limit of 1,000,000.';
+    }catch(e){message=e.message;}
+    for(const [id,v] of Object.entries({b:m?.coefficient,r:fit?.delta,f:fit?.f2,special:fit&&m.special,residual:fit?.residual,partial:fit?.partial})){
+      $('#mp-'+id).textContent=Number.isFinite(v)?(['b','r','f'].includes(id)?ffmt(v):transfer(v)):'—';
+    }
+    $('#mp-converted').textContent=fit?'Both routes give f² ≈ '+ffmt(fit.f2)+'.':'';
+    $('#mp-n').textContent=formatN(n);$('#mp-status').textContent=message;
+    const table=$('#raw-sens');table.replaceChildren();
+    if(m&&sd>0&&$('#raw-sensitivity').open)for(const ratio of [.75,1,1.25]){
+      const row=table.insertRow();row.insertCell().textContent=display(sd*ratio);
+      try{const f=varianceFit(m,sd*ratio,resid).f2;row.insertCell().textContent=ffmt(f);row.insertCell().textContent=formatN(ratio===1?n:(f&&validGoal?solveN(f,alpha.valueAsNumber,desired.valueAsNumber):undefined));}
+      catch{row.insertCell().textContent='Infeasible';row.insertCell().textContent='—';}
+    }
+    return n;
+  }
+  function render(){
+    nFrame=0;
+    const x=axisInfo('X'),w=axisInfo('W'),resid=$('#raw-sdtype').value==='resid',sd=rawValue('raw-ysd');
+    updateProbes(x,w);
+    const state={x,w,resid,sd,error:''};
+    try{state.m=model(x,w);state.fit=varianceFit(state.m,sd,resid);}
+    catch(e){state.error=e.message;}
+    const interactionN=calculate(state),manual=$('#raw-n-source').value==='manual';
+    $('#raw-n-label').hidden=!manual;
+    state.plannedN=manual?rawValue('raw-band-n'):interactionN;
+    showSlopePower(state);
+    draw(state);
+  }
+  function refresh(e){
+    if(e?.type==='input'||e?.type==='change'||!e)$('#raw-preset-note').textContent='';
+    if(!nFrame)nFrame=requestAnimationFrame(render);
+  }
+  root.addEventListener('input',refresh);root.addEventListener('change',refresh);$('#raw-sensitivity').addEventListener('toggle',refresh);
+  new ResizeObserver(refresh).observe(svg);refresh();
+})();
+</script>
+
+<!-- Numerical routines from CrossNest v0.1, GPL-3.0. -->
+<script type="text/plain" id="license">                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+the GNU General Public License is intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.  We, the Free Software Foundation, use the
+GNU General Public License for most of our software; it applies also to
+any other work released this way by its authors.  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights.  Therefore, you have
+certain responsibilities if you distribute copies of the software, or if
+you modify it: responsibilities to respect the freedom of others.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received.  You must make sure that they, too, receive
+or can get the source code.  And you must show them these terms so they
+know their rights.
+
+  Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+  For the developers' and authors' protection, the GPL clearly explains
+that there is no warranty for this free software.  For both users' and
+authors' sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+  Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the manufacturer
+can do so.  This is fundamentally incompatible with the aim of
+protecting users' freedom to change the software.  The systematic
+pattern of such abuse occurs in the area of products for individuals to
+use, which is precisely where it is most unacceptable.  Therefore, we
+have designed this version of the GPL to prohibit the practice for those
+products.  If such problems arise substantially in other domains, we
+stand ready to extend this provision to those domains in future versions
+of the GPL, as needed to protect the freedom of users.
+
+  Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish to
+avoid the special danger that patents applied to a free program could
+make it effectively proprietary.  To prevent this, the GPL assures that
+patents cannot be used to render the program non-free.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  "This License" refers to version 3 of the GNU General Public License.
+
+  "Copyright" also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  "The Program" refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as "you".  "Licensees" and
+"recipients" may be individuals or organizations.
+
+  To "modify" a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a "modified version" of the
+earlier work or a work "based on" the earlier work.
+
+  A "covered work" means either the unmodified Program or a work based
+on the Program.
+
+  To "propagate" a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To "convey" a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays "Appropriate Legal Notices"
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The "source code" for a work means the preferred form of the work
+for making modifications to it.  "Object code" means any non-source
+form of a work.
+
+  A "Standard Interface" means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The "System Libraries" of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+"Major Component", in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The "Corresponding Source" for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work's
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work's
+users, your or third parties' legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program's source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    "keep intact all notices".
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+"aggregate" if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation's users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A "User Product" is either (1) a "consumer product", which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, "normally used" refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  "Installation Information" for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  "Additional permissions" are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered "further
+restrictions" within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An "entity transaction" is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party's predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A "contributor" is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor's "contributor version".
+
+  A contributor's "essential patent claims" are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, "control" includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor's essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a "patent license" is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To "grant" such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  "Knowingly relying" means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient's use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is "discriminatory" if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others' Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Use with the GNU Affero General Public License.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU General
+Public License "or any later version" applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU General Public License can be used, that proxy's
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the "copyright" line and a pointer to where the full notice is found.
+
+    <one line to give the program's name and a brief idea of what it does.>
+    Copyright (C) <year>  <name of author>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+    <program>  Copyright (C) <year>  <name of author>
+    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate
+parts of the General Public License.  Of course, your program's commands
+might be different; for a GUI interface, you would use an "about box".
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a "copyright disclaimer" for the program, if necessary.
+For more information on this, and how to apply and follow the GNU GPL, see
+<https://www.gnu.org/licenses/>.
+
+  The GNU General Public License does not permit incorporating your program
+into proprietary programs.  If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications with
+the library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.  But first, please read
+<https://www.gnu.org/licenses/why-not-lgpl.html>.
+</script></html>
