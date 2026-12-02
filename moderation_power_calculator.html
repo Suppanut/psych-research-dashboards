@@ -5,26 +5,35 @@
     <p id="raw-n-caption">Total needed to detect the interaction</p>
     <p id="mp-status"></p>
   </section>
+  <fieldset class="raw-presets" id="raw-sizes">
+    <legend>Interaction effect size (Cohen’s f²)</legend>
+    <div class="raw-size-buttons">
+      <button type="button" data-f2="0.02">Small · 0.02</button>
+      <button type="button" data-f2="0.085">Small–medium · 0.085</button>
+      <button type="button" data-f2="0.15">Medium · 0.15</button>
+      <button type="button" data-f2="0.35">Large · 0.35</button>
+    </div>
+  </fieldset>
+  <p id="raw-preset-note" class="mp-tip" role="status"></p>
   <div id="raw-figure">
     <p id="mp-regression" aria-label="Regression equation in original units" hidden></p>
     <div class="mp-key"><span class="mp-low"></span><span id="mp-mean-label"></span><span class="mp-high"></span><span id="raw-band-key" hidden></span></div>
     <svg class="mp-chart" aria-label="Interactive moderation plot with four adjustable expected outcomes"></svg>
     <p class="raw-hint">Drag a colored point to change the expected result.</p>
   </div>
+  <section class="mp-slopes" aria-labelledby="raw-slopes-heading">
+    <h2 id="raw-slopes-heading">Simple-slope power</h2>
+    <p id="raw-slopes-question"></p>
+    <table aria-labelledby="raw-slopes-heading"><thead><tr><th scope="col">Moderator</th><th scope="col" id="raw-effect-head">Slope of X</th><th scope="col" id="raw-power-head">Power at planned N</th><th scope="col" id="raw-target-head">N for target power</th></tr></thead><tbody id="raw-slopes"></tbody></table>
+    <p id="raw-slopes-note" class="mp-tip"></p>
+  </section>
   <details class="raw-panel" id="raw-settings">
     <summary>Edit graph and settings</summary>
     <fieldset class="raw-presets" id="raw-patterns"><legend>Moderation pattern</legend>
       <button type="button" data-pattern="any" aria-pressed="true">No pattern</button>
       <div class="raw-pattern-grid"></div>
     </fieldset>
-    <fieldset class="raw-presets" id="raw-sizes"><legend>Target interaction f²</legend>
-      <button type="button" data-f2="0.02">Small · 0.02</button>
-      <button type="button" data-f2="0.085">Small–medium · 0.085</button>
-      <button type="button" data-f2="0.15">Medium · 0.15</button>
-      <button type="button" data-f2="0.35">Large · 0.35</button>
-    </fieldset>
     <p class="mp-tip">Choose a pattern and size in either order. Choosing a pattern first uses the current positive f², or Small if none is available. No pattern allows any shape. Press again for another draw.</p>
-    <p id="raw-preset-note" class="mp-tip" role="status"></p>
     <h3>Study design</h3>
     <label>Design <select id="mp-design"><option value="cc">Continuous X · continuous W</option><option value="cb">Continuous X · binary W</option><option value="bc">Binary X · continuous W</option></select></label>
     <p>Continuous predictors are plotted at the mean and one SD below and above it. Changing a predictor’s SD evaluates the same regression at the new values.</p>
@@ -54,12 +63,6 @@
   <details class="raw-panel" id="raw-details">
     <summary>See detailed results</summary>
     <div class="mp-results"><div><small>Interaction coefficient</small><strong id="mp-b"></strong></div><div><small>Interaction ΔR²</small><strong id="mp-r"></strong></div><div><small>Cohen’s f²</small><strong id="mp-f"></strong></div></div>
-    <section class="mp-slopes" aria-labelledby="raw-slopes-heading">
-      <h3 id="raw-slopes-heading">Simple-slope power</h3>
-      <p id="raw-slopes-question"></p>
-      <table aria-labelledby="raw-slopes-heading"><thead><tr><th scope="col">Moderator</th><th scope="col" id="raw-effect-head">Slope of X</th><th scope="col" id="raw-power-head">Power at planned N</th><th scope="col" id="raw-target-head">N for target power</th></tr></thead><tbody id="raw-slopes"></tbody></table>
-      <p id="raw-slopes-note" class="mp-tip"></p>
-    </section>
     <details class="raw-sensitivity" id="raw-sensitivity"><summary>Sample size under alternative Y SDs</summary><p>Only the selected Y SD changes. The four endpoints and predictor distributions stay fixed.</p>
       <table><thead><tr><th scope="col" id="raw-sens-label">Overall Y SD</th><th scope="col">f²</th><th scope="col">Required N</th></tr></thead><tbody id="raw-sens"></tbody></table></details>
     <section class="mp-determine" aria-labelledby="mp-determine-title">
@@ -119,8 +122,8 @@
 #moderation-raw caption{text-align:left;font-weight:650}
 #moderation-raw .mp-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;border-block:1px solid var(--mp-line);padding:10px 0}
 #moderation-raw .mp-results strong,#moderation-raw .mp-results small{display:block}
-#moderation-raw .mp-slopes{margin:14px 0;font-variant-numeric:tabular-nums;overflow-x:auto}
-#moderation-raw .mp-slopes h3{margin:0}
+#moderation-raw .mp-slopes{margin:1rem 0;padding-top:.85rem;border-top:1px solid var(--mp-line);font-variant-numeric:tabular-nums;overflow-x:auto}
+#moderation-raw .mp-slopes h2{margin:0;font-size:1.16rem}
 #moderation-raw .mp-slopes th:not(:first-child),#moderation-raw .mp-slopes td{text-align:right}
 #moderation-raw .mp-slopes tbody tr{border-top:1px solid var(--mp-line)}
 #moderation-raw strong{font-size:1.25em;font-variant-numeric:tabular-nums}
@@ -160,6 +163,9 @@
 #moderation-raw .raw-presets{border:0;margin:12px 0 0;padding:0;min-width:0}
 #moderation-raw .raw-presets legend{padding:0;margin-bottom:4px;font-weight:600}
 #moderation-raw .raw-presets button{font:inherit;color:inherit;cursor:pointer;background:var(--background,#fff);border:1px solid var(--mp-line);border-radius:5px;padding:5px 10px;margin:0 3px 4px 0}
+#moderation-raw .raw-size-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+#moderation-raw .raw-size-buttons button{margin:0;min-height:44px;padding:.35rem;font-size:.94rem}
+@media(max-width:620px){#moderation-raw .raw-size-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #moderation-raw .raw-presets button:hover,#moderation-raw .raw-presets button:focus-visible{border-color:var(--mp-lo)}
 #moderation-raw .raw-pattern-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px 14px}
 #moderation-raw .raw-pattern-group{display:grid;align-content:start;gap:4px}
@@ -724,6 +730,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.StatMath;
     if(button.dataset.pattern)patternId=button.dataset.pattern;
     if(button.dataset.f2)selectedSize=Number(button.dataset.f2);
     const note=$('#raw-preset-note'),pattern=patterns.get(patternId);
+    button.closest('fieldset').after(note);
     try{
       const x=axisInfo('X'),w=axisInfo('W');
       let target=selectedSize;
@@ -756,7 +763,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.StatMath;
     $('#raw-effect-head').textContent=x.binary?'High X − low X':'Slope of X';
     $('#raw-power-head').textContent=validN?'Power at N = '+formatN(plannedN):'Power at planned N';
     $('#raw-target-head').textContent=validTarget?'N for '+display(target*100)+'% power':'N for target power';
-    $('#raw-slopes-question').textContent=x.binary?'At each W, how much power do you have to detect the expected difference in mean Y between the two X groups?':'At each W, how much power do you have to detect a nonzero change in mean Y per one-unit increase in X?';
+    $('#raw-slopes-question').textContent=x.binary?'Power to detect the difference between X groups at each level of W.':'Power to detect the slope of X at each level of W.';
     const table=$('#raw-slopes');
     table.replaceChildren();
     const notes=[];
